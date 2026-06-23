@@ -1,0 +1,31 @@
+{
+  "name": "blockchain-smart-contract-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Custom Agent companion MCP server for guarded EVM smart-contract engineering.",
+  "main": "dist/mcp-server.js",
+  "scripts": {
+    "build": "tsc && hardhat compile",
+    "start": "node dist/mcp-server.js",
+    "test": "npm run test:unit && npm run test:security && npm run test:review && npm run test:mcp && npm run test:profile && npm run test:integration",
+    "test:unit": "hardhat test test/unit/*.spec.ts",
+    "test:security": "hardhat test test/security/*.spec.ts",
+    "test:review": "hardhat test test/review/*.spec.ts",
+    "test:mcp": "hardhat test test/mcp/*.spec.ts",
+    "test:profile": "hardhat test test/profile/*.spec.ts",
+    "test:integration": "hardhat test test/integration/*.spec.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.1",
+    "ethers": "^6.13.5",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.0",
+    "@types/node": "^22.10.0",
+    "dotenv": "^16.4.7",
+    "hardhat": "^2.26.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  }
+}
