@@ -28,14 +28,14 @@ describe("write safety", () => {
     expect(() => assertConfirmation(preview, preview.operationId)).not.to.throw();
   });
 
-  it("rejects mainnet write previews", () => {
+  it("allows mainnet write previews after normal validation", () => {
     const mainnetRequest = { ...request, network: { ...localNetwork, environment: "mainnet" as const } };
 
-    expect(() => createInvocationPreview(mainnetRequest)).to.throw("Mainnet transactions are not supported");
-    expect(() => createDeploymentPreview({
+    expect(createInvocationPreview(mainnetRequest)).to.include({ environment: "mainnet" });
+    expect(createDeploymentPreview({
       network: mainnetRequest.network,
       artifact: { abi: ["constructor()"], bytecode: "0x60006000" },
-    })).to.throw("Mainnet transactions are not supported");
+    })).to.include({ environment: "mainnet" });
   });
 
   it("redacts private keys, mnemonics, and sensitive object fields", () => {

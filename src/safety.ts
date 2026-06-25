@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import type { NetworkConfig, OperationPreview } from "./types";
+import type { OperationPreview } from "./types";
 
 const SENSITIVE_KEY = /private|mnemonic|secret|password|authorization|api[_-]?key/i;
 const PRIVATE_KEY_VALUE = /0x[a-fA-F0-9]{64}\b/g;
@@ -9,12 +9,6 @@ const URL_CREDENTIALS = /\bhttps?:\/\/[^\s/@:]+:[^\s/@]+@[^\s]+/gi;
 const URL_SECRET_QUERY = /([?&](?:api[_-]?key|token|secret|key)=)[^&\s]+/gi;
 
 export class SafetyError extends Error {}
-
-export function assertWriteAllowed(network: NetworkConfig): void {
-  if (network.environment === "mainnet") {
-    throw new SafetyError("Mainnet transactions are not supported by this agent.");
-  }
-}
 
 export function createOperationId(preview: Omit<OperationPreview, "operationId">): string {
   const canonicalPayload = JSON.stringify({

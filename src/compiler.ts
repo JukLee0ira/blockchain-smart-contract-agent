@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { spawn } from "node:child_process";
 
-export type TestTarget = "all" | "unit" | "security" | "review" | "mcp" | "profile" | "integration";
+export type TestTarget = "all" | "unit" | "security" | "review" | "skill" | "profile" | "integration";
 
 export interface CommandResult {
   command: string;
@@ -19,7 +19,7 @@ export interface CompileAndTestResult {
 
 export function resolveWorkspaceProjectPath(workspaceRoot: string | undefined, projectPath: string): string {
   if (!workspaceRoot) {
-    throw new Error("WORKSPACE_ROOT must be configured before compile_and_test can run.");
+    throw new Error("WORKSPACE_ROOT must be configured before compile and test can run.");
   }
 
   const root = resolve(workspaceRoot);

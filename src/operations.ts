@@ -11,7 +11,7 @@ import {
   type FunctionFragment,
 } from "ethers";
 
-import { assertConfirmation, assertWriteAllowed, createOperationId, SafetyError } from "./safety";
+import { assertConfirmation, createOperationId, SafetyError } from "./safety";
 import type {
   DeploymentRequest,
   InvocationRequest,
@@ -34,8 +34,6 @@ export function createInvocationPreview(request: InvocationRequest): OperationPr
   if (functionFragment.stateMutability === "view" || functionFragment.stateMutability === "pure") {
     throw new SafetyError(`Method ${request.method} is read-only; use query instead.`);
   }
-  assertWriteAllowed(request.network);
-
   const previewWithoutId = {
     kind: "invoke" as const,
     networkName: request.network.name,
@@ -51,7 +49,6 @@ export function createInvocationPreview(request: InvocationRequest): OperationPr
 }
 
 export function createDeploymentPreview(request: DeploymentRequest): OperationPreview {
-  assertWriteAllowed(request.network);
   if (!/^0x[0-9a-fA-F]+$/.test(request.artifact.bytecode) || request.artifact.bytecode === "0x") {
     throw new SafetyError("Deployment artifact must contain non-empty hexadecimal bytecode.");
   }
@@ -101,9 +98,6 @@ export async function executeConfirmedOperation(
   signer: Signer
 ): Promise<TransactionResponse> {
   assertConfirmation(preview, confirmationId);
-  if (preview.environment === "mainnet") {
-    throw new SafetyError("Mainnet transactions are not supported by this agent.");
-  }
   if (!signer.provider) {
     throw new SafetyError("A signer connected to the configured network is required.");
   }
@@ -119,10 +113,12 @@ export async function executeConfirmedOperation(
   });
 }
 
-export function loadTestSigner(network: NetworkConfig, privateKey = process.env.TESTNET_PRIVATE_KEY): Wallet {
-  assertWriteAllowed(network);
+export function loadConfiguredSigner(
+  network: NetworkConfig,
+  privateKey = process.env.SIGNER_PRIVATE_KEY
+): Wallet {
   if (!privateKey || !/^0x[0-9a-fA-F]{64}$/.test(privateKey)) {
-    throw new SafetyError("TESTNET_PRIVATE_KEY must be a valid test-only private key before a confirmed write.");
+    throw new SafetyError("SIGNER_PRIVATE_KEY must be a valid private key before a confirmed write.");
   }
 
   return new Wallet(privateKey, new JsonRpcProvider(network.rpcUrl));

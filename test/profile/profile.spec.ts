@@ -25,21 +25,24 @@ describe("packaged Copilot profile", () => {
     }
   });
 
-  it("requires confirmation and rejects mainnet writes", () => {
-    expect(profile).to.contain("explicitly confirms that exact operation ID");
-    expect(profile).to.contain("Refuse all `mainnet` deployment and invocation requests");
+  it("requires confirmation for write operations", () => {
+    expect(profile).to.contain("explicitly confirms that exact preview");
+    expect(profile).to.contain("configured networks");
   });
 
-  it("delegates verifiable and chain-facing actions to the MCP server", () => {
-    for (const tool of [
-      "detect_network",
-      "compile_and_test",
-      "deploy_contract",
-      "query_contract",
-      "invoke_contract_method",
+  it("delegates the six workflows to the local skill", () => {
+    expect(profile).to.contain("workflow/SKILL.md");
+    expect(profile).to.contain("Do not require or mention an MCP server/client");
+
+    for (const workflow of [
+      "network connectivity detection",
+      "generating contract code",
+      "Hardhat unit tests",
+      "deployments on configured networks",
+      "read-only contract queries",
+      "state-changing calls on configured networks",
     ]) {
-      expect(profile).to.contain(tool);
+      expect(profile).to.contain(workflow);
     }
-    expect(profile).to.contain("Do not execute direct RPC calls");
   });
 });

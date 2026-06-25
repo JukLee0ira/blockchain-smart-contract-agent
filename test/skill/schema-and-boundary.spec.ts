@@ -2,9 +2,9 @@ import { expect } from "chai";
 import { resolve } from "node:path";
 
 import { resolveWorkspaceProjectPath } from "../../src/compiler";
-import { artifactInputSchema, invocationInputSchema, networkInputSchema } from "../../src/mcp-schemas";
+import { artifactInputSchema, invocationInputSchema, networkInputSchema } from "../../src/skill-schemas";
 
-describe("MCP schemas and workspace boundary", () => {
+describe("skill schemas and workspace boundary", () => {
   it("accepts a complete local-network input", () => {
     const input = networkInputSchema.parse({
       name: "hardhat-local",
@@ -13,7 +13,13 @@ describe("MCP schemas and workspace boundary", () => {
       environment: "local",
     });
 
-    expect(input.expected_chain_id).to.equal(31337);
+    expect(input).to.include({ expected_chain_id: 31337 });
+  });
+
+  it("accepts a configured network reference by name", () => {
+    const input = networkInputSchema.parse({ name: "hardhat-local" });
+
+    expect(input).to.deep.equal({ name: "hardhat-local" });
   });
 
   it("rejects unknown network fields and malformed contract addresses", () => {

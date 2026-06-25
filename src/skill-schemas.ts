@@ -1,11 +1,17 @@
 import { z } from "zod";
 
-export const networkInputSchema = z.object({
+export const inlineNetworkInputSchema = z.object({
   name: z.string().min(1).max(80),
   rpc_url: z.string().url().max(2048),
   expected_chain_id: z.number().int().nonnegative(),
   environment: z.enum(["local", "testnet", "mainnet"]),
 }).strict();
+
+export const configuredNetworkReferenceSchema = z.object({
+  name: z.string().min(1).max(80),
+}).strict();
+
+export const networkInputSchema = z.union([inlineNetworkInputSchema, configuredNetworkReferenceSchema]);
 
 const abiEntrySchema = z.union([z.string().max(20_000), z.record(z.unknown())]);
 
@@ -28,4 +34,4 @@ export const confirmationSchema = z.object({
   confirmation_id: z.string().regex(/^[a-fA-F0-9]{24}$/).optional(),
 }).strict();
 
-export const testTargetSchema = z.enum(["all", "unit", "security", "review", "mcp", "profile", "integration"]);
+export const testTargetSchema = z.enum(["all", "unit", "security", "review", "skill", "profile", "integration"]);
